@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlayZone - Multi-Language Target Game</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b, #090d16);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 14px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .brand {
+      font-size: 20px;
+      font-weight: bold;
+      color: #facc15;
+    }
+    .badge {
+      font-size: 11px;
+      background: rgba(34, 197, 94, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .sound-btn {
+      background: rgba(56, 189, 248, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .sound-btn.muted {
+      background: rgba(239, 68, 68, 0.15);
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+    }
+    .lang-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #fde047;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .stat-label {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+    .stat-value {
+      font-size: 15px;
+      font-weight: bold;
+      color: #facc15;
+      margin-top: 3px;
+    }
+    .levels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .lvl-btn {
+      padding: 7px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lvl-btn.active {
+      background: #facc15;
+      color: #0f172a;
+      border-color: #fde047;
+    }
+    .deposit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .dep-chip {
+      padding: 7px 4px;
+      border-radius: 9px;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      background: rgba(34, 197, 94, 0.1);
+      color: #bbf7d0;
+      font-size: 11px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .dep-chip.selected {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .arena {
+      position: relative;
+      width: 100%;
+      height: 205px;
+      background: radial-gradient(circle at center, #172554, #060b19);
+      border: 1px solid rgba(250, 204, 21, 0.25);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .target {
+      position: absolute;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      border: 3px solid #fef08a;
+      background: radial-gradient(circle at 30% 30%, #fde047, #eab308 60%, #a16207);
+      color: #0f172a;
+      font-weight: bold;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(250, 204, 21, 0.45);
+      transform: translate(-50%, -50%);
+    }
+    .target.bonus {
+      background: radial-gradient(circle at 30% 30%, #67e8f9, #06b6d4 65%, #155e75);
+      border-color: #cffafe;
+      color: #ffffff;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .btn {
+      flex: 1;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .btn-start {
+      background: #38bdf8;
+      color: #082f49;
+    }
+    .btn-deposit {
+      background: #22c55e;
+      color: #052e16;
+    }
+    .btn-withdraw {
+      background: #facc15;
+      color: #1e293b;
+    }
+    .rules-box {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #cbd5e1;
+      line-height: 1.55;
+      text-align: left;
+    }
+    .telebirr-box {
+      margin-top: 8px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #86efac;
+      text-align: left;
+    }
+    .side-status {
+      margin-top: 8px;
+      padding-left: 10px;
+      border-left: 3px solid #facc15;
+      font-size: 12px;
+      color: #fde047;
+      text-align: left;
+      min-height: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="brand">PLAYZONE</div>
+      <div class="badge" id="badgeText">Telebirr Only</div>
+    </div>
+
+    <div class="top-bar">
+      <button class="sound-btn" id="soundBtn">ድምጽ በርቷል</button>
+      <div class="lang-wrap">
+        <span id="langLabel">Language:</span>
+        <button class="lang-btn active" data-lang="am">አማርኛ</button>
+        <button class="lang-btn" data-lang="en">English</button>
+        <button class="lang-btn" data-lang="om">Afaan Oromoo</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-label" id="lblPoints">ነጥብ (Points)</div>
+        <div class="stat-value" id="points">0</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="lblBalance">ባላንስ (ETB)</div>
+        <div class="stat-value" id="balance">0 ETB</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label" id="lblTimer">ሰዓት (Time)</div>
+        <div class="stat-value" id="timer">25s</div>
+      </div>
+    </div>
+
+    <div class="levels">
+      <button class="lvl-btn active" data-level="easy" id="lvlEasy">Easy (≤5)</button>
+      <button class="lvl-btn" data-level="medium" id="lvlMed">Medium (≤8)</button>
+      <button class="lvl-btn" data-level="hard" id="lvlHard">Hard (≤10)</button>
+    </div>
+
+    <div class="deposit-grid" id="depositGrid"></div>
+
+    <div class="arena" id="arena"></div>
+
+    <div class="controls">
+      <button class="btn btn-start" id="startBtn">ጨዋታ ጀምር</button>
+      <button class="btn btn-deposit" id="depositBtn">Deposit</button>
+      <button class="btn btn-withdraw" id="withdrawBtn">Withdraw</button>
+    </div>
+
+    <div class="rules-box" id="rulesBox">
+      • ዲፖዚት አማራጮች: <strong>100, 200, 300, 500, 1,000, 2,000, 5,000, 10,000 ብር</strong> (በቴሌብር ብቻ)<br />
+      • ዝቅተኛ ማውጫ (Withdraw): <strong>1,000 ብር</strong>
+    </div>
+
+    <div class="telebirr-box">
+      <span id="telebirrPrefix">በዚህ ቴሌብር ቁጥር ያስገቡ:</span> <strong id="telebirrNumber">የስልክ_ቁጥርህን_እዚህ_ጻፍ</strong>
+    </div>
+
+    <div class="side-status" id="sideStatus">ቋንቋ፣ ሌቭል ወይም የዲፖዚት መጠን ምረጥ</div>
+  </div>
+
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const TELEBIRR_NUMBER = "የስልክ_ቁጥርህን_እዚህ_ጻፍ";
+    const DEPOSIT_OPTIONS = [100, 200, 300, 500, 1000, 2000, 5000, 10000];
+    const MIN_WITHDRAW = 1000;
+
+    const I18N = {
+      am: {
+        badge: "ቴሌብር ብቻ",
+        soundOn: "ድምጽ በርቷል",
+        soundOff: "ድምጽ ጠፍቷል",
+        langLabel: "ቋንቋ:",
+        points: "ነጥብ",
+        balance: "ባላንስ",
+        timer: "ሰዓት",
+        easy: "Easy (≤5)",
+        medium: "Medium (≤8)",
+        hard: "Hard (≤10)",
+        start: "ጨዋታ ጀምር",
+        deposit: "Deposit",
+        withdraw: "Withdraw",
+        rules: "• ዲፖዚት አማራጮች: <strong>100, 200, 300, 500, 1,000, 2,000, 5,000, 10,000 ብር</strong> (በቴሌብር ብቻ)<br />• ዝቅተኛ ማውጫ (Withdraw): <strong>1,000 ብር</strong>",
+        telebirrPrefix: "በዚህ ቴሌብር ቁጥር ያስገቡ:",
+        readyMsg: "ቋንቋ፣ ሌቭል ወይም የዲፖዚት መጠን ምረጥ",
+        roundStart: "ዙር ተጀምሯል! ኢላማዎቹን ይያዙ!",
+        roundEnd: "ዙር ተጠናቋል — እንደገና ለመጀመር 'ጨዋታ ጀምር' ንካ",
+        lowWithdraw: "ማውጣት የሚቻለው ቢያንስ 1,000 ብር ሲኖርህ ነው",
+        okWithdraw: "የማውጫ ጥያቄ በቴሌብር ለመስተናገድ ዝግጁ ነው",
+        promptText: (amt, num) => "በዚህ ቴሌብር ቁጥር ያስገቡ: " + num + "\nየተመረጠ መጠን: " + amt + " ብር\nከላክክ በኋላ የቴሌብር Transaction ID አስገባ:",
+        depSaved: (amt, ref) => amt + " ብር ጥያቄ ተመዝግቧል (Ref: " + ref + ")",
+        depMissing: "የማረጋገጫ ቁጥር (Transaction ID) አስገባ"
+      },
+      en: {
+        badge: "Telebirr Only",
+        soundOn: "Sound ON",
+        soundOff: "Sound OFF",
+        langLabel: "Language:",
+        points: "Points",
+        balance: "Balance",
+        timer: "Time",
+        easy: "Easy (≤5)",
+        medium: "Medium (≤8)",
+        hard: "Hard (≤10)",
+        start: "Start Game",
+        deposit: "Deposit",
+        withdraw: "Withdraw",
+        rules: "• Deposit options: <strong>100, 200, 300, 500, 1,000, 2,000, 5,000, 10,000 ETB</strong> (Telebirr only)<br />• Minimum Withdraw: <strong>1,000 ETB</strong>",
+        telebirrPrefix: "Send via Telebirr to:",
+        readyMsg: "Choose language, level, or deposit amount",
+        roundStart: "Round started! Hit the targets fast!",
+        roundEnd: "Round finished — tap 'Start Game' to play again",
+        lowWithdraw: "Minimum withdrawal is 1,000 ETB",
+        okWithdraw: "Withdrawal request is ready via Telebirr",
+        promptText: (amt, num) => "Send via Telebirr to: " + num + "\nSelected amount: " + amt + " ETB\nEnter Telebirr Transaction ID after sending:",
+        depSaved: (amt, ref) => amt + " ETB request saved (Ref: " + ref + ")",
+        depMissing: "Please enter a Transaction ID"
+      },
+      om: {
+        badge: "Telebirr Qofa",
+        soundOn: "Sagaleen Baniidha",
+        soundOff: "Sagaleen Cufaadha",
+        langLabel: "Afaan:",
+        points: "Qabxii",
+        balance: "Baaqa",
+        timer: "Yeroo",
+        easy: "Easy (≤5)",
+        medium: "Medium (≤8)",
+        hard: "Hard (≤10)",
+        start: "Tapha Jalqabi",
+        deposit: "Deposit",
+        withdraw: "Withdraw",
+        rules: "• Filannoo kaffaltii: <strong>100, 200, 300, 500, 1,000, 2,000, 5,000, 10,000 ETB</strong> (Telebirr qofa)<br />• Baasii xiqqaan: <strong>1,000 ETB</strong>",
+        telebirrPrefix: "Lakkoofsa Telebirrii kanaan ergaa:",
+        readyMsg: "Afaan, sadarkaa ykn hamma kaffaltii filadhu",
+        roundStart: "Marsaan jalqabeera! Saffisaan rukutaa!",
+        roundEnd: "Marsaan xumurameera — irra deebi'uuf 'Tapha Jalqabi' cuqaasaa",
+        lowWithdraw: "Baasuuf baaqni yoo xiqqaate 1,000 ETB ta'uu qaba",
+        okWithdraw: "Gaaffiin baasii Telebirriin qophaa'eera",
+        promptText: (amt, num) => "Lakkoofsa Telebirrii kanaan ergaa: " + num + "\nHamma filatame: " + amt + " ETB\nErga ergitan booda Transaction ID galchaa:",
+        depSaved: (amt, ref) => "Gaaffiin " + amt + " ETB galmaa'eera (Ref: " + ref + ")",
+        depMissing: "Maaloo Transaction ID galchaa"
+      }
+    };
+
+    const LEVEL_CONFIG = {
+      easy: { minPts: 1, maxPts: 5, spawnMs: 1000 },
+      medium: { minPts: 2, maxPts: 8, spawnMs: 750 },
+      hard: { minPts: 4, maxPts: 10, spawnMs: 550 }
+    };
+
+    let currentLang = localStorage.getItem("pz_lang") || "am";
+    let soundEnabled = localStorage.getItem("pz_sound") !== "false";
+    let selectedDeposit = 100;
+    let currentLevel = "easy";
+    let points = Number(localStorage.getItem("pz_v4_points") || 0);
+    let balance = Number(localStorage.getItem("pz_v4_balance") || 0);
+    let timeLeft = 25;
+    let gameActive = false;
+    let countdownId = null;
+    let spawnId = null;
+
+    const depositGrid = document.getElementById("depositGrid");
+    const arena = document.getElementById("arena");
+    const pointsEl = document.getElementById("points");
+    const balanceEl = document.getElementById("balance");
+    const timerEl = document.getElementById("timer");
+    const sideStatusEl = document.getElementById("sideStatus");
+    const soundBtn = document.getElementById("soundBtn");
+    const lvlButtons = document.querySelectorAll(".lvl-btn");
+    const langButtons = document.querySelectorAll(".lang-btn");
+
+    document.getElementById("telebirrNumber").textContent = TELEBIRR_NUMBER;
+
+    function playBeep(freq = 600) {
+      if (!soundEnabled) return;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.value = freq;
+        gain.gain.value = 0.05;
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.06);
+      } catch (e) {}
+    }
+
+    function applyLanguage() {
+      const t = I18N[currentLang] || I18N.am;
+      document.getElementById("badgeText").textContent = t.badge;
+      document.getElementById("langLabel").textContent = t.langLabel;
+      document.getElementById("lblPoints").textContent = t.points;
+      document.getElementById("lblBalance").textContent = t.balance;
+      document.getElementById("lblTimer").textContent = t.timer;
+      document.getElementById("lvlEasy").textContent = t.easy;
+      document.getElementById("lvlMed").textContent = t.medium;
+      document.getElementById("lvlHard").textContent = t.hard;
+      document.getElementById("startBtn").textContent = t.start;
+      document.getElementById("depositBtn").textContent = t.deposit;
+      document.getElementById("withdrawBtn").textContent = t.withdraw;
+      document.getElementById("rulesBox").innerHTML = t.rules;
+      document.getElementById("telebirrPrefix").textContent = t.telebirrPrefix;
+      sideStatusEl.textContent = t.readyMsg;
+
+      soundBtn.textContent = soundEnabled ? t.soundOn : t.soundOff;
+      soundBtn.classList.toggle("muted", !soundEnabled);
+
+      langButtons.forEach((b) => {
+        b.classList.toggle("active", b.dataset.lang === currentLang);
+      });
+      renderDepositOptions();
+    }
+
+    function renderDepositOptions() {
+      const unit = currentLang === "am" ? " ብር" : " ETB";
+      depositGrid.innerHTML = "";
+      DEPOSIT_OPTIONS.forEach((amt) => {
+        const chip = document.createElement("button");
+        chip.className = "dep-chip" + (amt === selectedDeposit ? " selected" : "");
+        chip.textContent = amt + unit;
+        chip.addEventListener("click", () => {
+          selectedDeposit = amt;
+          renderDepositOptions();
+          sideStatusEl.textContent = amt + unit + " -> " + TELEBIRR_NUMBER;
+        });
+        depositGrid.appendChild(chip);
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem("pz_v4_points", points);
+      localStorage.setItem("pz_v4_balance", balance);
+      localStorage.setItem("pz_lang", currentLang);
+      localStorage.setItem("pz_sound", soundEnabled);
+      pointsEl.textContent = points;
+      balanceEl.textContent = balance + " ETB";
+      timerEl.textContent = timeLeft + "s";
+    }
+
+    function clearTargets() {
+      arena.innerHTML = "";
+    }
+
+    function randomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    soundBtn.addEventListener("click", () => {
+      soundEnabled = !soundEnabled;
+      saveState();
+      applyLanguage();
+      if (soundEnabled) playBeep(720);
+    });
+
+    langButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentLang = btn.dataset.lang;
+        saveState();
+        applyLanguage();
+      });
+    });
+
+    lvlButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lvlButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentLevel = btn.dataset.level;
+        sideStatusEl.textContent = currentLevel.toUpperCase();
+      });
+    });
+
+    function spawnTarget() {
+      if (!gameActive) return;
+      clearTargets();
+
+      const cfg = LEVEL_CONFIG[currentLevel];
+      const pts = randomInt(cfg.minPts, cfg.maxPts);
+      const isBonus = pts >= cfg.maxPts - 1;
+
+      const el = document.createElement("button");
+      el.className = "target" + (isBonus ? " bonus" : "");
+      el.textContent = "+" + pts;
+
+      const x = 35 + Math.random() * (arena.clientWidth - 70);
+      const y = 35 + Math.random() * (arena.clientHeight - 70);
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+
+      el.addEventListener("click", () => {
+        if (!gameActive) return;
+        points += pts;
+        sideStatusEl.textContent = "+" + pts;
+        playBeep(isBonus ? 880 : 620);
+        if (tg && tg.HapticFeedback) {
+          tg.HapticFeedback.impactOccurred("light");
+        }
+        saveState();
+        clearTargets();
+      });
+
+      arena.appendChild(el);
+    }
+
+    function startRound() {
+      const t = I18N[currentLang] || I18N.am;
+      clearInterval(countdownId);
+      clearInterval(spawnId);
+      clearTargets();
+
+      const cfg = LEVEL_CONFIG[currentLevel];
+      timeLeft = 25;
+      gameActive = true;
+      sideStatusEl.textContent = t.roundStart;
+      saveState();
+      spawnTarget();
+
+      spawnId = setInterval(spawnTarget, cfg.spawnMs);
+      countdownId = setInterval(() => {
+        timeLeft -= 1;
+        saveState();
+        if (timeLeft <= 0) {
+          gameActive = false;
+          clearInterval(countdownId);
+          clearInterval(spawnId);
+          clearTargets();
+          sideStatusEl.textContent = t.roundEnd;
+        }
+      }, 1000);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", startRound);
+
+    document.getElementById("depositBtn").addEventListener("click", () => {
+      const t = I18N[currentLang] || I18N.am;
+      const ref = prompt(t.promptText(selectedDeposit, TELEBIRR_NUMBER));
+      if (ref && ref.trim().length > 0) {
+        const pending = JSON.parse(localStorage.getItem("pz_v4_pending_deposits") || "[]");
+        pending.push({
+          amount: selectedDeposit,
+          ref: ref.trim(),
+          lang: currentLang,
+          time: new Date().toISOString()
+        });
+        localStorage.setItem("pz_v4_pending_deposits", JSON.stringify(pending));
+        sideStatusEl.textContent = t.depSaved(selectedDeposit, ref.trim());
+      } else {
+        sideStatusEl.textContent = t.depMissing;
+      }
+    });
+
+    document.getElementById("withdrawBtn").addEventListener("click", () => {
+      const t = I18N[currentLang] || I18N.am;
+      if (balance < MIN_WITHDRAW) {
+        sideStatusEl.textContent = t.lowWithdraw;
+      } else {
+        sideStatusEl.textContent = t.okWithdraw;
+      }
+    });
+
+    applyLanguage();
+    saveState();
+  </script>
+</body>
+</html>
